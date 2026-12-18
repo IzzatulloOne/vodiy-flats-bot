@@ -61,8 +61,8 @@ def flat_caption(flat) -> str:
 async def cmd_start(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
-        "Здравствуйте! Это бот подбора квартир <b>Vodiy House</b>.\n"
-        "Выберите количество комнат — покажу свободные варианты.",
+        "Здравствуйте! Это <b>демо-бот</b> подбора квартир, сделанный для Vodiy House.\n"
+        "Каталог тестовый. Выберите количество комнат — покажу свободные варианты.",
         reply_markup=rooms_keyboard(),
     )
 
