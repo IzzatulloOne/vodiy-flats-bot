@@ -9,6 +9,7 @@
     python bot.py       # нужен BOT_TOKEN в .env
 """
 import asyncio
+import html
 import logging
 
 from aiogram import Bot, Dispatcher, F
@@ -48,12 +49,17 @@ def rooms_keyboard() -> InlineKeyboardMarkup:
     return kb.as_markup()
 
 
+def usd(amount: int) -> str:
+    """Цена с пробелами между разрядами: 52000 → $52 000."""
+    return f"${amount:,}".replace(",", " ")
+
+
 def flat_caption(flat) -> str:
     return (
-        f"🏢 <b>{flat['complex']}</b>\n"
+        f"🏢 <b>{html.escape(flat['complex'])}</b>\n"
         f"🛏 {flat['rooms']}-комнатная, {flat['area']:g} м²\n"
         f"🏠 этаж {flat['floor']}\n"
-        f"💵 <b>${flat['price_usd']:,}</b>".replace(",", " ")
+        f"💵 <b>{usd(flat['price_usd'])}</b>"
     )
 
 
@@ -133,15 +139,18 @@ async def cmd_leads(message: Message):
     if not leads:
         await message.answer("Заявок пока нет.")
         return
+    # Сообщение уходит с parse_mode=HTML, а имя, телефон и название ЖК —
+    # данные извне: без экранирования «<» или «&» в них ломает разметку,
+    # и Telegram отклоняет всё сообщение.
     lines = ["<b>Последние заявки:</b>\n"]
     for ld in leads:
         flat = (
-            f"{ld['complex']}, {ld['rooms']}-комн., ${ld['price_usd']:,}".replace(",", " ")
+            f"{html.escape(ld['complex'])}, {ld['rooms']}-комн., {usd(ld['price_usd'])}"
             if ld["complex"] else "квартира удалена"
         )
         lines.append(
             f"#{ld['id']} · {ld['created_at'][:16]}\n"
-            f"  {ld['tg_name']} · {ld['phone']}\n"
+            f"  {html.escape(ld['tg_name'] or '—')} · {html.escape(ld['phone'] or '—')}\n"
             f"  {flat}\n"
         )
     await message.answer("\n".join(lines))
