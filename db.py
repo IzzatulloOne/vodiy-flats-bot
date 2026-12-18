@@ -84,9 +84,12 @@ def search_flats(rooms=None, price_max=None):
         return conn.execute(sql, params).fetchall()
 
 
-def get_flat(flat_id):
+def get_free_flat(flat_id):
+    """Квартира, если она свободна; None — если её нет или она уже занята."""
     with connect() as conn:
-        return conn.execute("SELECT * FROM flats WHERE id = ?", (flat_id,)).fetchone()
+        return conn.execute(
+            "SELECT * FROM flats WHERE id = ? AND status = 'свободна'", (flat_id,)
+        ).fetchone()
 
 
 # --- заявки (CRM) ---------------------------------------------------------

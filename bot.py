@@ -91,8 +91,7 @@ async def on_rooms(callback: CallbackQuery):
 @dp.callback_query(F.data.startswith("apply:"))
 async def on_apply(callback: CallbackQuery, state: FSMContext):
     flat_id = int(callback.data.split(":")[1])
-    flat = db.get_flat(flat_id)
-    if flat is None or flat["status"] != "свободна":
+    if db.get_free_flat(flat_id) is None:
         await callback.answer("Эта квартира уже недоступна.", show_alert=True)
         return
     await state.update_data(flat_id=flat_id)
